@@ -1,0 +1,25 @@
+# Lean / Lake build artifacts
+/lean/.lake/
+/lean/build/
+**/*.olean
+**/*.ilean
+**/*.trace
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX build
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# OS
+.DS_Store
+
+# compiled binaries
+verifiers/verify_h125_spread

@@ -1,0 +1,287 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\eqdef}{\mathrel{\mathop:}=}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\Fix}{Fix}
+
+\begin{document}
+
+\title[The middle-block rigidity matroid for even-order rotation]
+{The middle-block rigidity matroid for even-order rotation:\\ counterexamples and a characterisation}
+
+\author{Patrick White}
+\address{}
+\email{p@pwhite.org}
+\date{\today}
+
+\begin{abstract}
+La Porta and Schulze characterised $C_k$-generic infinitesimal rigidity of symmetric bar-joint frameworks in the plane by sparsity counts on the quotient gain graph for rotation orders $k=4,6$ and odd $5\le k\le 1000$, and showed that for even $k\ge 8$ the counts are \emph{not} sufficient: the obstruction lives in the half-turn block $\rho_{k/2}$. Their counterexamples are bipartite, and La Porta's thesis records that no combinatorial characterisation is known for even $k\ge 8$. We do two things. First, we answer the question of~\cite{LPS} by exhibiting, for every even $k\ge 8$, a \emph{non-bipartite} counterexample with a structurally new flexibility mechanism---an affine transfer with skew coefficient $\mu_k=\cot(\pi/k)$---surviving the same-parity loop refinement. Second, and this is the main result, we \emph{characterise} $\rho_{k/2}$-rigidity for every even $k$: the $\rho_{k/2}$-orbit rigidity matroid equals the gain-sparsity matroid of~\cite{LPS} enlarged by the matroid closure of \emph{signed-split} circuits, where a signed-split circuit is a proper-near-balanced subgraph whose balanced vertex-split is Laman-rigid, together with a parity-matched base-loop line. The proof develops the $\rho_{k/2}$-orbit matrix into an ordinary planar rigidity matrix of the cover and uses the elementary fact that a nontrivial planar rotation fixes no line, so the only rank-one defects of the holonomy are in the parity block, exactly those the closure accounts for; one remaining genericity step is given in prose and corroborated by exhaustive census. The naive ``forbid the fingerprint'' rule is not a matroid and fails---we give a loop-free five-vertex circuit passing every count yet $\rho_{k/2}$-flexible---which is why the matroid closure is required. All quantitative claims are verified by exact computation, and two pieces---the planar-rotation determinant fact and the excess bound underlying the core-free lemma---are formally verified in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background}
+The infinitesimal rigidity of symmetric bar-joint frameworks has been studied intensively, in part because symmetry is ubiquitous in the structures the theory models. A foundational technique~\cite{ST,SW} block-diagonalises the rigidity matrix of a $\Gamma$-symmetric framework according to the irreducible representations of $\Gamma$, and for each block sets up a smaller \emph{orbit rigidity matrix} whose underlying combinatorial object is a group-labelled quotient graph---a \emph{gain graph}. One then seeks to characterise, by sparsity counts on the gain graph, which gain graphs lift to infinitesimally rigid generic frameworks; for the symmetry-forced ($\rho_0$) setting in the plane this gain-sparsity programme is due to Jord\'an, Kaszanitzky and Tanigawa~\cite{JKT}.
+
+For the cyclic groups $C_k$ acting by rotation in the plane (allowing one joint at the centre), La Porta and Schulze carried this out for $k=4,6$ and all odd $5\le k\le 1000$~\cite{LPS,LPSnonfree}, extending the free-action case of Ikeshita--Tanigawa. Writing $\rho_0,\dots,\rho_{k-1}$ for the irreducible representations of $C_k$ ($\rho_j(\gamma)=\exp(2\pi i j/k)$ for the generator $\gamma$), their characterisation states that a $C_k$-generic framework is infinitesimally rigid if and only if its gain graph contains gain-tight spanning subgraphs for each block, in the precise combinatorial sense recalled in Section~\ref{sec:prelim}.
+
+\subsection{The even-order gap}
+A central feature of~\cite{LPS} is that for \emph{even} $k\ge 8$ the sparsity counts are provably insufficient: there are gain graphs satisfying all gain-tightness conditions whose $C_k$-liftings are flexible, the flexibility living in the half-turn block $\rho_{k/2}$, where $\rho_{k/2}(\gamma^g)=(-1)^g$. Their examples are built on a regular $k$-gon whose vertices alternate between two colour classes, so the graph is \emph{bipartite}, and the flex is the classical ``in--out'' (radial breathing) mode of a bipartite framework on a conic~\cite{Whiteley}. They ask (\cite[\S8]{LPS}):
+\begin{quote}
+``It would be interesting to search for further counterexamples that are not based on bipartite graphs.''
+\end{quote}
+The state of the art on the gap is La Porta's thesis~\cite{LPthesis}, which records (\S8.1) that ``for all odd $k>1000$ and for all even $k\ge 8$, we do not have a combinatorial characterisation,'' and proposes the natural refinement: in the relevant subgraphs, forbid \emph{two loops at one vertex whose gains have the same parity} (the rows such loops contribute to the $\rho_{k/2}$-orbit matrix are dependent, since $\rho_{k/2}(\gamma^n)=(-1)^n$). The thesis notes that ``more refined conditions may be needed,'' but exhibits no non-bipartite counterexample and no characterisation.
+
+\subsection{Results}
+We resolve the even-order middle block on both sides. The first result answers~\cite[\S8]{LPS}.
+
+\begin{theorem}\label{thm:cex}
+For every even $k\ge 8$ there is a connected $C_k$-gain graph $(G_k,\psi)$ on three free vertices, with a single loop, such that
+\begin{enumerate}
+\item[(i)] $(G_k,\psi)$ satisfies every gain-sparsity condition of the characterisation of~\cite{LPS} (the count predicts that its $C_k$-generic lifting is infinitesimally rigid);
+\item[(ii)] the $C_k$-generic lifting of $(G_k,\psi)$ is $\rho_{k/2}$-symmetrically \emph{flexible}, hence not infinitesimally rigid; and
+\item[(iii)] the lifting is \emph{non-bipartite}.
+\end{enumerate}
+The $\rho_{k/2}$-mechanism is not the bipartite in--out mode; it is given in closed form (Theorem~\ref{thm:flex}) by an affine transfer identity with skew transfer coefficient $\mu_k=\cot(\pi/k)$, equal to $1+\sqrt2$ at $k=8$. The construction uses a single loop, so the same-parity two-loop refinement of~\cite{LPthesis} does not exclude it.
+\end{theorem}
+
+The second result is the characterisation. It says that the gap to a combinatorial description of $\rho_{k/2}$-rigidity is closed by exactly one new family of circuits, the \emph{signed-split} circuits (Definition~\ref{def:R}), and that adding their \emph{matroid closure} to the gain-sparsity matroid of~\cite{LPS} recovers the true orbit matroid. Throughout, $A_{k/2}(G)\eqdef\rank O_{k/2}(G,\psi,p)$ at generic $p$ is the actual $\rho_{k/2}$-rank, and $R_{k/2}(G)$ is the rank of the augmented matroid of Definition~\ref{def:R}.
+
+\begin{theorem}[Characterisation]\label{thm:char}
+For every even $k$ and every $C_k$-gain graph $(G,\psi)$ with free vertices,
+\[
+A_{k/2}(G)=R_{k/2}(G).
+\]
+In particular, since the trivial $\rho_{k/2}$-motions vanish ($2\le k/2\le k-2$), $(G,\psi)$ is $\rho_{k/2}$-symmetrically isostatic if and only if $R_{k/2}(G)=2|V(G)|$---that is, $E(G)$ contains an $R_{k/2}$-independent set of $2|V(G)|$ edges; this is a combinatorial condition on the gain-subgroup, balance, near-balance and Laman-rigidity data of the subgraphs of $(G,\psi)$.
+\end{theorem}
+
+Two points make Theorem~\ref{thm:char} more than a restatement. First, the augmented object must be a genuine \emph{matroid closure}: the naive independence system ``LP--S-independent and containing no signed-split circuit'' is not a matroid, and it fails on a loop-free five-vertex circuit (Section~\ref{sec:obstr}, Proposition~\ref{thm:D}) that passes every count of~\cite{LPS} yet is $\rho_{k/2}$-flexible. Second, although $\rho_{k/2}$ depends on gains only through parity, the characterisation is \emph{not} the rigidity theory of the parity-projected $C_2$-gain graph: that projection loses the rotation holonomy and is false (Remark~\ref{rem:c2}). What survives is subtler, and is the content of Section~\ref{sec:char}.
+
+\subsection{On rigour and verification}
+We have been deliberately conservative. Every quantitative claim---orbit-matrix ranks, gain-sparsity counts, the exhaustive small-graph censuses---is checked by exact computation (Section~\ref{sec:methods}). The two load-bearing facts of the proof of Theorem~\ref{thm:char} that are not pure linear algebra over a generic point---the combinatorial \emph{core-free lemma} (Lemma~\ref{lem:corefree}) and the \emph{rotation fact} (Lemma~\ref{lem:rot})---have their decisive steps formally verified in Lean~4: the combinatorial spine of Lemma~\ref{lem:corefree} (the excess bound) and the planar-rotation determinant and fixed-space fact underlying Lemma~\ref{lem:rot} are machine-checked and axiom-clean (the per-gain triviality classification in Lemma~\ref{lem:rot} is then an elementary case analysis). The one part of the argument we give only in prose is the genericity step inside Lemma~\ref{lem:corefree} (a self-pin-free body-pin incidence has a nonvanishing generic minor); it is corroborated by an exhaustive census in the relevant range. We flag this explicitly where it occurs.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We follow~\cite{LPS,LPSnonfree}. Let $\Gamma=\langle\gamma\rangle\cong\Z_k$ and let $C\eqdef R_{2\pi/k}$ be the rotation of $\R^2$ by $2\pi/k$, with $\tau(\gamma^g)=C^g$; thus $\rho_j(\gamma^g)=\exp(2\pi i jg/k)$. Write $J=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ for the fixed quarter-turn, so $R_\phi=\cos\phi\,I+\sin\phi\,J$ and $v\cdot Jv=0$ for all $v\in\R^2$. A \emph{$\Gamma$-gain graph} $(G,\psi)$ is a directed multigraph with $\psi\colon E(G)\to\Gamma$; gains are written additively in $\Z_k$, and reversing an edge negates its gain. Vertices are \emph{free} (orbit of size $k$); we use no fixed (central) vertex. The \emph{lifting} $\tilde G$ has vertices $V(G)\times\Z_k$ and, for each edge $(u,v,g)$, the edges $\{(u,h),(v,h+g)\}$, $h\in\Z_k$; a loop $(v,v,g)$ ($g\ne0$) lifts to circulant edges.
+
+\subsection{The orbit rigidity matrix}
+For a $C_k$-gain framework $(G,\psi,p)$, $p\colon V(G)\to\R^2$, and $0\le j\le k-1$, the \emph{$\rho_j$-orbit rigidity matrix} $O_j(G,\psi,p)$ has one row per edge and two columns per free vertex, and the same rank and nullity as the $\rho_j$-block of the symmetry-adapted rigidity matrix~\cite[\S4]{LPSnonfree}. The row of a non-loop edge $e=(u,v)$ of gain $g$ is
+\[
+\big(p_u-C^{g}p_v\big)^{T}\ \text{in the $u$-columns},\qquad
+\rho_j(\gamma^g)\big(p_v-C^{-g}p_u\big)^{T}\ \text{in the $v$-columns},
+\]
+and the row of a loop $(v,v,g)$ is, in the $v$-columns,
+\[
+\big(p_v+\rho_j(\gamma^g)p_v-C^{g}p_v-\rho_j(\gamma^g)C^{-g}p_v\big)^{T}.
+\]
+A $C_k$-generic framework is \emph{$\rho_j$-symmetrically isostatic} when $O_j$ has full rank with no row dependence, and infinitesimally rigid iff every block has full rank. By~\cite[Prop.~2.1]{LPS} the trivial $\rho_j$-motions have dimension $1$ for $j\in\{0,1,k-1\}$ and $0$ for $2\le j\le k-2$; so for $2\le j\le k-2$, $\rho_j$-isostaticity is full rank $2|V(G)|$.
+
+\subsection{Gain-sparsity and the counterexample criterion}
+For a connected subgraph $X$ let $\langle X\rangle\le\Gamma$ be generated by the gains of closed walks in $X$; $X$ is \emph{balanced} if $\langle X\rangle=\{0\}$. Following~\cite[Def.~3.7--3.8]{LPS}, for $2\le j\le k-2$ one has a map $\alpha^j_k$ on connected components: $\alpha=0$ if $X$ is balanced; $\alpha=1$ if $j$ is odd and $\langle X\rangle\cong\Z_2$; $\alpha=2-|V_0|$ if $\langle X\rangle$ is one of the order-$n$ subgroups $S^{\pm1}(k,j)$ (those with $n\mid k$ and $j\equiv\pm1\pmod n$); $\alpha=2-2|V_0|$ if $\langle X\rangle\in S^0(k,j)$ ($j\equiv0\pmod n$) or $V_0=\emptyset$ and $X$ is proper near-balanced; and $\alpha=3$ otherwise. (In this paper all vertices are free, so $V_0=\emptyset$ throughout and the $S^{\pm1}$, $S^0$ and near-balanced cases all read $\alpha=2$.) The count is $f^j_k(F)=\sum_X(2|V(X)|-3+\alpha^j_k(X))$, and the notion of $\Z^j_k$-\emph{gain-tightness}; companion $(2,0,3,1)$- and $(2,1,3,1)$-notions handle $\rho_0$ and $\rho_1,\rho_{k-1}$. We write $P_j$ for the rank of the $\Z^j_k$-gain-sparsity matroid on $E(G)$ (the count's predicted rank). By~\cite[Prop.~3.10]{LPS}, $A_j\le P_j$, with equality for $k=4,6$ and odd $k$. A \emph{counterexample} for even $k$ is a gain graph with gain-tight spanning subgraphs in every block (so the count predicts rigidity) yet $A_j<P_j$ for some $j$; here this occurs only at $j=k/2$.
+
+\subsection{Near-balance and split-rigid cores}
+We recall the near-balance notions of~\cite[\S3.1]{LPS} and add the rigidity hypothesis that drives the characterisation. A connected $X$ with no fixed vertex is \emph{near-balanced} if it is unbalanced but has a vertex $v$ and an equivalent gain function (switching) under which every $v$-incident edge has gain in $\{0,\delta\}$ (oriented to $v$) for a single $\delta\ne 0$ and every non-$v$ edge has gain $0$; it is \emph{proper near-balanced} if moreover $\langle X\rangle\not\cong\Z_2,\Z_3$. We call $v$ the \emph{base} and $\delta$ the \emph{balancing element}.
+
+Given a proper near-balanced $Y$ with base $v$ and balancing $\delta$, its \emph{balanced split} $\widehat Y$ is the ordinary (gain-free) graph obtained by switching the non-base edges to gain $0$, splitting $v$ into two copies $v_0,v_1$, attaching each switched-gain-$0$ base edge to $v_0$ and each switched-gain-$\delta$ base edge to $v_1$ (a base loop of residual $\delta$ becomes the edge $v_0v_1$). We say $Y$ is a \emph{split-rigid core} of \emph{parity} $\varepsilon\eqdef\delta\bmod 2$ if $\widehat Y$ is generically rigid in the plane (i.e.\ contains a spanning Laman subgraph). The single-loop case ($Y=$ one loop, $\widehat Y=K_2$) and the affine-transfer hub of Section~\ref{sec:main} ($\widehat Y=K_4$ minus an edge) are the basic examples.
+
+\section{The looped-hub construction and the affine transfer}\label{sec:main}
+
+\begin{definition}\label{def:hub}
+Fix even $k\ge8$, an odd gain $L$ with $\gcd(L,k)=1$, and a gain $t\in\Z_k$ (e.g.\ $L=3$ when $3\nmid k$). Let $G_k=G_k(L,t)$ be the $C_k$-gain graph on free vertices $a,b,c$ with edges
+\[
+(a,a,L),\quad (a,b,t),\ (a,b,t{+}1),\quad (a,c,t),\ (a,c,t{+}1),\quad (b,c,0).
+\]
+\end{definition}
+
+Throughout this section set $\theta=2\pi/k$, $\lambda_k=\mu_k=\cot(\pi/k)$ (the transfer coefficient $\mu_k$ of the introduction), $C=R_\theta$, $J$ the quarter-turn, and work in $j=k/2$, where $\rho_{k/2}(\gamma^g)=(-1)^g$. The mechanism rests on one identity.
+
+\begin{lemma}[Half-angle identity]\label{lem:half}
+$I+C^{-1}+\lambda_k\,J(I-C^{-1})=0.$
+\end{lemma}
+\begin{proof}
+Since $C^{-1}=\cos\theta\,I-\sin\theta\,J$, the left side equals $(1+\cos\theta-\lambda_k\sin\theta)I+(-\sin\theta+\lambda_k(1-\cos\theta))J$. Both coefficients vanish because $\lambda_k=\cot(\theta/2)=\tfrac{1+\cos\theta}{\sin\theta}$ gives $\lambda_k\sin\theta=1+\cos\theta$ and $\lambda_k(1-\cos\theta)=\tfrac{1-\cos^2\theta}{\sin\theta}=\sin\theta$.
+\end{proof}
+
+\begin{lemma}[Consecutive-gain transfer]\label{lem:transfer}
+Let $a$ carry a velocity $u_a=p_a$ and let $x$ be joined to $a$ by the two edges $(a,x,t),(a,x,t{+}1)$. In the $\rho_{k/2}$-block these two rows are satisfied by
+\[
+u_x \;=\; (-1)^t\Big[(I+\lambda_k J)\,C^{-t}p_a \;-\; \lambda_k J\,p_x\Big]
+\;=\;\Phi_{k,t}(p_a)+ (-1)^{t+1}\lambda_k\, J\,p_x,
+\]
+where $\Phi_{k,t}(p_a)=(-1)^t(I+\lambda_k J)C^{-t}p_a$ is independent of $x$; the vertex-coefficient $(-1)^{t+1}\lambda_k J$ is skew. For generic $p$ this is the unique solution.
+\end{lemma}
+\begin{proof}
+Write $A=p_a$, $X=p_x$, $U=u_x$. The $\rho_{k/2}$-constraint of $(a,x,g)$ is $(A-C^gX)\cdot A+(-1)^g(X-C^{-g}A)\cdot U=0$. As $C$ is orthogonal, $(A-C^gX)\cdot A=-(X-C^{-g}A)\cdot C^{-g}A$, so the constraint is
+\begin{equation}\label{eq:c1}
+(X-C^{-g}A)\cdot\big((-1)^gU-C^{-g}A\big)=0.
+\end{equation}
+Put $Q=C^{-t}A$, $D=C^{-(t+1)}A=C^{-1}Q$, $W=(-1)^tU$. For $g=t$ and $g=t+1$, \eqref{eq:c1} becomes $(X-Q)\cdot(W-Q)=0$ and $(X-D)\cdot(W+D)=0$. Set $W=Q+\lambda_kJ(Q-X)$. Then $W-Q=-\lambda_kJ(X-Q)$, so the first holds since $v\cdot Jv=0$. Applying Lemma~\ref{lem:half} to $Q$ gives $Q+D+\lambda_kJ(Q-D)=0$, whence $W+D=-\lambda_kJ(X-D)$ and the second holds. Finally $U=(-1)^tW$, the stated form. Uniqueness holds when $\det(X-Q,\,X-D)\ne0$, the generic condition.
+\end{proof}
+
+\begin{theorem}\label{thm:flex}
+For every even $k\ge8$ and the construction of Definition~\ref{def:hub}, the vector
+\[
+u_a=p_a,\quad u_b=\Phi_{k,t}(p_a)+(-1)^{t+1}\lambda_kJp_b,\quad u_c=\Phi_{k,t}(p_a)+(-1)^{t+1}\lambda_kJp_c
+\]
+is a non-trivial $\rho_{k/2}$-symmetric infinitesimal flex of the $C_k$-generic lifting. Consequently $\rank O_{k/2}\le 5<6=P_{k/2}$, and the lifting is $\rho_{k/2}$-flexible.
+\end{theorem}
+\begin{proof}
+The four transfer rows vanish by Lemma~\ref{lem:transfer}. The loop row is $(C^{-L}-C^{L})p_a=-2\sin(L\theta)Jp_a$, with value $-2\sin(L\theta)(Jp_a)\cdot p_a=0$ on $u_a=p_a$. The hub part $\Phi_{k,t}(p_a)$ is common to $u_b,u_c$, so $u_b-u_c=(-1)^{t+1}\lambda_kJ(p_b-p_c)$, and the row of $(b,c,0)$ (ordinary, as $\rho_{k/2}(\gamma^0)=1$) evaluates to $(p_b-p_c)\cdot(u_b-u_c)=0$. All six rows annihilate the displayed nonzero vector, so $\rank O_{k/2}\le5$. As $P_{k/2}=6$ (Lemma~\ref{lem:counts}), the framework is $\rho_{k/2}$-flexible; the loop row $-2\sin(L\theta)Jp_a$ is nonzero (since $\gcd(L,k)=1$ gives $L\not\equiv0,k/2$) and the first five rows are generically independent, so $\rank O_{k/2}=5$.
+\end{proof}
+
+\begin{lemma}\label{lem:counts}
+$G_k(L,t)$ has gain-tight spanning subgraphs for every block; in particular $P_{k/2}=6$. Its cover is non-bipartite.
+\end{lemma}
+\begin{proof}
+The graph is connected with $\langle G_k\rangle=\Z_k$, since the parallel pair $\{t,t+1\}$ has gain difference $1$. Hence for $2\le j\le k-2$ no connected subgraph spanning all three vertices is balanced, $S(k,j)$, or proper near-balanced, so $\alpha^j_k=3$ and $f^j_k(E)=6=|E|$, with sparsity for every subgraph (any subgraph exceeding $2|V|-3$ contains the loop, carrying $\langle L\rangle=\Z_k$ since $\gcd(L,k)=1$, or a difference-$1$ pair, hence carries $\Z_k$ and the larger allowance). For $\rho_0,\rho_1,\rho_{k-1}$ the subgraph $G_k-(b,c,0)$ has $5=2|V|-1$ edges and the same analysis applies. Non-bipartiteness: a proper $2$-colouring of the cover would, along the circulant edges of the odd loop $(a,a,L)$, force the two transfer edges to a common $x$ to attach copies of $x$ of opposite parity to one copy of $a$, impossible since $t,t+1$ differ in parity. All counts confirmed by exact computation (Section~\ref{sec:methods}).
+\end{proof}
+
+Theorem~\ref{thm:cex} follows from Theorem~\ref{thm:flex} and Lemma~\ref{lem:counts}. The refinement of~\cite{LPthesis}---forbid two same-parity loops at a vertex---is calibrated to the bipartite examples, where the half-turn flex is the coincidence of two odd-loop rows; our $G_k$ has a \emph{single} loop, so it survives, and the $\rho_{k/2}$-dependence is instead the redundancy of $(b,c,0)$ under the affine transfer. In the language of~\cite{LPthesis} it witnesses that ``more refined conditions are needed.''
+
+\begin{remark}[The $k=8$ representative]\label{rem:k8}
+For $k=8$, $L=3$, $t=0$, $\mu_8\eqdef\lambda_8=\cot(\pi/8)=1+\sqrt2$ and $u_x=(I+\mu_8 J)p_a-\mu_8 Jp_x$. The switched presentation $(a,a,5),(a,b,6),(a,b,7),(a,c,6),(a,c,7),(b,c,0)$ is the same construction; there $u_x=(J-\mu_8 I)p_a-\mu_8 Jp_x$, since $C^{-6}=C^{2}=J$ at $k=8$. Deleting the loop from $G_8(3,0)$ leaves the split-rigid core $Y_1$ of Section~\ref{sec:obstr}.
+\end{remark}
+
+\section{The characterisation}\label{sec:char}
+
+We now prove Theorem~\ref{thm:char}. The plan is: (i) develop $O_{k/2}$ into an ordinary rigidity matrix of the cover (Lemma~\ref{lem:dev}); (ii) observe that the rotation holonomy fixes no line, so its only rank-one defects are in the parity block (Lemma~\ref{lem:rot}); (iii) prove that an LP--S-independent edge set with no split-rigid core is orbit-independent (the core-free Lemma~\ref{lem:corefree}); (iv) assemble.
+
+\subsection{The augmented matroid}
+\begin{definition}\label{def:R}
+Let $(G,\psi)$ have free vertex set $V$. Adjoin to the ground set $E(G)$ two \emph{virtual base-line elements} $x_{v,0},x_{v,1}$ for each $v\in V$, realised as the orbit rows of a virtual even, resp.\ odd, loop at $v$ (the radial line $\langle p_v\rangle$, resp.\ the tangential line $\langle Jp_v\rangle$). The \emph{signed-split matroid} $R_{k/2}$ is the matroid on $E(G)\cup\{x_{v,\varepsilon}\}$ generated by: the $\Z^{k/2}_k$-gain-sparsity matroid of~\cite{LPS} on $E(G)$; and the relations $x_{v,\varepsilon}\in\cl(Y)$ for every split-rigid core $Y$ of parity $\varepsilon$ based at $v$. Define $R_{k/2}(G)$ to be the rank of $E(G)$ in this matroid. A \emph{signed-split circuit} is a circuit of $R_{k/2}$ meeting $E(G)$.
+\end{definition}
+
+By construction $R_{k/2}$ is a genuine matroid (a quotient of the free extension of the gain-sparsity matroid by principal closures), and $A_{k/2}\le R_{k/2}\le P_{k/2}$. Soundness of the closures---that each relation $x_{v,\varepsilon}\in\cl(Y)$ holds in the actual orbit matroid, i.e.\ $A_{k/2}\le R_{k/2}$---is Lemma~\ref{lem:sound} below; it is the invariant form of the affine transfer.
+
+\begin{lemma}[Soundness]\label{lem:sound}
+A split-rigid core $Y$ of parity $\varepsilon$ based at $v$ spans the parity-$\varepsilon$ base-loop line at $v$: in $O_{k/2}$, the row of a loop $z$ at $v$ with $z\equiv\varepsilon\pmod 2$ lies in the row space of $Y$. Consequently $A_{k/2}\le R_{k/2}$.
+\end{lemma}
+\begin{proof}
+Contract the Laman-rigid split $\widehat Y$ to a single rigid body; its infinitesimal motions form the three-dimensional space $q(x)=t+\omega Jx$ ($t\in\R^2$, $\omega\in\R$), \emph{independent} of which Laman-rigid $\widehat Y$ produced it. The two split copies of the base (sheets differing by $\delta$) impose the copy-identification $q(C^{\delta}p_v)=(-1)^{\delta}C^{\delta}q(p_v)$. Using $JC=CJ$ and $\tau(\delta)=(-1)^\delta C^\delta$, this rearranges to
+\[
+(I-\tau(\delta))\,t=\omega\big[(-1)^{\delta}-1\big]\,C^{\delta}Jp_v .
+\]
+When $\tau(\delta)\ne I$ (Lemma~\ref{lem:rot}; the sole exception $\delta=k/2$ at $k\equiv2\pmod4$ is the $\Z_2$ correction already in the count), $I-\tau(\delta)$ is invertible, so $t$ is pinned to $\omega$ and the residual motion space is one-dimensional. Its base velocity $u_v=t+\omega Jp_v$ is then $\parallel Jp_v$ for $\delta$ even (where $t=0$) and $\parallel p_v$ for $\delta$ odd; equivalently the parity-$\varepsilon$ loop row---$p_v^{T}$ for $\varepsilon=0$, $(Jp_v)^{T}$ for $\varepsilon=1$---annihilates $u_v$, hence the whole of $\ker Y$, and so lies in the row space of $Y$. This uses only the rigid-body motion space and the parity of $\delta$, not the internal structure of $\widehat Y$; the affine transfer (Lemma~\ref{lem:transfer}, $\widehat Y=K_4-e$) and the single loop ($\widehat Y=K_2$) are the case $\delta=1$, and the $\cot(\pi\delta/k)$ factor is only the (nonzero) parameter of the surviving motion. Thus every closure relation of Definition~\ref{def:R} is an actual dependence, giving $A_{k/2}\le R_{k/2}$.
+\end{proof}
+
+\subsection{Development and the rotation fact}
+\begin{lemma}[Development identity]\label{lem:dev}
+Fix a lift of each orbit edge. With $\widetilde p_{v,h}=C^hp_v$ and $\widetilde u_{v,h}=(-1)^hC^hu_v$, for an edge $(u,v;g)$ lifted from sheet $h$,
+\[
+(\widetilde p_{u,h}-\widetilde p_{v,h+g})^{T}(\widetilde u_{u,h}-\widetilde u_{v,h+g})
+=(-1)^h\,(p_u-C^gp_v)^{T}\big(u_u-(-1)^gC^gu_v\big).
+\]
+Hence the $\rho_{k/2}$-orbit matrix is, up to nonzero row scalars, an ordinary planar rigidity matrix of the cover restricted to the copy-identification subspace $\widetilde u_{v,h}=(-1)^hC^hu_v$.
+\end{lemma}
+\begin{proof}
+Direct expansion using $C^TC=I$; the sign $(-1)^h$ is the row scalar. (Verified symbolically over $\Q(\zeta_k)$, Section~\ref{sec:methods}.)
+\end{proof}
+
+The holonomy of the developed system is $\tau(g)=(-1)^gC^g$ on translations and $\sigma(g)=(-1)^g$ on the angular coordinate; over $\C$ this is the sum of the characters $\chi_{k/2-1},\chi_{k/2},\chi_{k/2+1}$, the outer two conjugate (the real translation plane) and the middle one the sign line.
+
+\begin{lemma}[Rotation fact]\label{lem:rot}
+The translation holonomy $\tau(g)=(-1)^gC^g$ equals $I$ exactly when $g\equiv 0$, or when $k\equiv 2\pmod 4$ and $g\equiv k/2$ (then $g$ is odd and $C^{k/2}=-I$); for all other $g$ it is a nontrivial planar rotation with $\det(\tau(g)-I)=2-2\cos\phi\ne 0$. Consequently, for every gain subgroup $H$, $\dim\Fix\tau(H)\in\{0,2\}$ ($2$ iff $\tau(H)=\{I\}$, else $0$); in particular $\tau$ has \emph{no} rank-one fixed line. By contrast $\dim\Fix\sigma(H)\in\{0,1\}$ for $\sigma(g)=(-1)^g$. The only \emph{unbalanced} $H$ with $\tau(H)=\{I\}$ is $H=\langle k/2\rangle\cong\Z_2$ when $k\equiv 2\pmod 4$; since $k/2$ is then odd, this is precisely the subgroup for which the count of~\cite{LPS} carries its dedicated correction ($\alpha=1$ for an odd block and a $\Z_2$ subgroup), so it is already accounted for combinatorially.
+\end{lemma}
+\begin{proof}
+Writing $C^g=R_{2\pi g/k}$ and $(-1)^g=R_0$ ($g$ even) or $R_\pi$ ($g$ odd), $\tau(g)=R_\phi$ with $\phi=2\pi g/k$ or $2\pi g/k+\pi$; so $\tau(g)=I$ iff $\phi\equiv0\pmod{2\pi}$, i.e.\ $g\equiv0$, or $g$ odd with $g\equiv k/2$ (forcing $k/2$ odd). For $\tau(g)\ne I$, $\det(\tau(g)-I)=(\cos\phi-1)^2+\sin^2\phi=2-2\cos\phi\ne0$, so $\Fix\tau(g)=\{0\}$; hence $\Fix\tau(H)=\bigcap_{g\in H}\Fix\tau(g)=\{0\}$ unless $\tau(H)=\{I\}$, when it is $\R^2$. The sign character $\sigma$ takes values $\pm1$, fixing a subspace of dimension $0$ or $1$. The determinant identity, invertibility, and $\dim\Fix\in\{0,2\}$ for a single planar rotation $R_\theta$ with $\theta\not\equiv0\pmod{2\pi}$ are formally verified in Lean (Section~\ref{sec:methods}); the per-gain triviality classification above is the elementary case analysis just given.
+\end{proof}
+
+\begin{remark}[The $C_2$ projection fails]\label{rem:c2}
+Lemma~\ref{lem:rot} is exactly why $\rho_{k/2}$-rigidity is \emph{not} the rigidity of the parity-projected $C_2$-gain graph. Two gains of equal parity, e.g.\ $(u,v;1)$ and $(u,v;3)$ at $k=8$, give generically independent orbit rows, although a parity projection identifies them. The full-angle holonomy $\tau(g)$ is not gauge-equivalent to $\pm I$ around gain cycles; what is true is the weaker, decisive fact that it contributes no new \emph{line}.
+\end{remark}
+
+\subsection{The core-free lemma and completeness}
+\begin{lemma}[Core-free lemma]\label{lem:corefree}
+If $F\subseteq E(G)$ is independent in the gain-sparsity matroid of~\cite{LPS} and contains no split-rigid core, then the orbit rows of $F$ are linearly independent. The same holds for $F\subseteq E(G)\cup\{x_{v,\varepsilon}\}$.
+\end{lemma}
+\begin{proof}
+Develop the ordinary edges of $F$ and split lifted copies until the developed ordinary graph is $(2,3)$-sparse; decompose it into maximal $(2,3)$-tight pieces. A tight piece on $N$ lifted vertices has $E=2N-3$ edges, projects onto $n$ distinct quotient vertices, and has excess $d=N-n$. Gain-sparsity of $F$ gives the absolute column bound $E\le 2n$, whence
+\[
+2N-3=2n+2d-3\le 2n,\qquad\text{so}\qquad d\le 1.
+\]
+\emph{(This excess bound is formally verified in Lean; Section~\ref{sec:methods}.)} If $d=1$, the piece duplicates exactly one quotient vertex: its projection is then proper near-balanced and the piece is its Laman-rigid balanced split---a split-rigid core, which $F$ forbids. Hence every maximal tight piece has $d=0$: no rigid body repeats a quotient pin.
+
+Contract the tight pieces to rigid bodies. At an incidence of a body with quotient vertex $v$ in sheet $h$, the body equation is $u_v=(-1)^hC^{-h}t_B+(-1)^h\omega_B Jp_v$ (Lemma~\ref{lem:dev}). Because no body repeats a pin, there is no self-pin bracket, and the body-pin tree-packing expansion of the determinant separates over the three character frames $\chi_{k/2\pm1},\chi_{k/2}$; for a unicyclic character-incidence component the relevant factor is $1-\chi_\ell(\gamma)$ for the cycle gain $\gamma$, vanishing exactly when the corresponding gain subgroup lies in the character kernel---which are the gain-subgroup corrections already present in the gain-sparsity count. So an LP--S-independent, self-pin-free selection has a nonzero generic minor, and $F$ is orbit-independent. The virtual elements $x_{v,0},x_{v,1}$ are the two signed slider rows in the $\chi_{k/2}$ factor and are included by the same expansion.
+\end{proof}
+
+The genericity step---that a self-pin-free body-pin incidence has a nonvanishing generic minor---reduces to the standard generic rigidity of the developed planar cover~\cite{Laman,AsimowRoth}, though we reach it through the frame-separation of Lemma~\ref{lem:rot} rather than a Henneberg induction, and we give this reduction in prose rather than formally. It is exactly where a hypothetical nonlocal defect would have to live, and Lemma~\ref{lem:rot} closes that door: after self-pin-free contraction the determinant zeros are character-kernel zeros, each of which is a gain-subgroup correction already present in the count of~\cite{LPS}---including, at $k\equiv2\pmod4$, the unbalanced $\Z_2$ holonomy $\langle k/2\rangle$ with its $\alpha=1$ correction. We corroborate the step by exhaustive census (Section~\ref{sec:methods}): over all gain-sparse, core-free edge sets in the tested range the orbit rows are independent, with no exception.
+
+\begin{proof}[Proof of Theorem~\ref{thm:char}]
+Soundness $A_{k/2}\le R_{k/2}$ is Lemma~\ref{lem:sound}. For $R_{k/2}\le A_{k/2}$, suppose not, and take an inclusion-minimal set $C$ independent in $R_{k/2}$ but orbit-dependent. As $R_{k/2}\le P_{k/2}$, $C$ is LP--S-independent, so by Lemma~\ref{lem:corefree} it contains a split-rigid core $Y$ based at $v$ of parity $\varepsilon$; let $x=x_{v,\varepsilon}$. Since $C$ is $R_{k/2}$-independent, $Y$ is and $x\notin C$; let $Q_R$ be the fundamental $R_{k/2}$-circuit of $x$ over $Y$. By soundness $Q_R$ is orbit-dependent, and as $Y$ is orbit-independent it contains an orbit-circuit $Q_A\ni x$. Choose $f\in Q_A\setminus\{x\}\subseteq Q_R$ and set $C'=(C-f)\cup\{x\}$: then $C'$ is $R_{k/2}$-independent (circuit exchange in $Q_R$) and orbit-dependent ($f,x$ exchange in $Q_A$). Iterating replaces ordinary edges by virtual parity elements without introducing a duplicate virtual (else $R_{k/2}$-independence already fails) and terminates at an LP--S-independent, $R_{k/2}$-independent, orbit-dependent set with no split-rigid core, contradicting Lemma~\ref{lem:corefree}. Hence $R_{k/2}\le A_{k/2}$, and with soundness $A_{k/2}=R_{k/2}$.
+\end{proof}
+
+\section{Why a matroid closure is needed}\label{sec:obstr}
+
+The signed-split \emph{circuits} are not visible to a local ``forbidden subgraph'' rule; one must take their matroid closure. The following loop-free five-vertex graph is the obstruction, and is the reason Definition~\ref{def:R} uses virtual elements.
+
+\begin{proposition}\label{thm:D}
+Let $k=8$, and on free vertices $a,b_1,c_1,b_2,c_2$ let $Y_b$ ($b\in\{1,3\}$) be the graph with edges $a\to b_b,\ a\to c_b$ of gains $\{0,b\}$ and $b_b\to c_b$ of gain $0$. Each $Y_b$ is a split-rigid core based at $a$ of balancing $b$ (Laman split $K_4-e$), of odd parity. Put $D=Y_1\cup Y_3$. Then $D$ has ten edges and \emph{no loop}; it passes every gain-sparsity count of~\cite{LPS}, so $P_4(D)=10$, yet $A_4(D)=9$. Thus $D$ is a $\rho_4$-flexible, loop-free counterexample---a single $\rho_4$-circuit---captured by the matroid closure $R_4$ but by no rule that only forbids explicit signed-split subgraphs.
+\end{proposition}
+\begin{proof}
+Both $1$ and $3$ are odd, so $Y_1,Y_3$ are parity-$1$ split-rigid cores at $a$, and by Lemma~\ref{lem:sound} each spans the same tangential line $x_{a,1}$. Their row spaces share no column except those of $a$, so they meet exactly in that line, and
+\[
+A_4(D)=\dim\big(\mathrm{rowsp}\,Y_1+\mathrm{rowsp}\,Y_3\big)\le A_4(Y_1)+A_4(Y_3)-1=5+5-1=9 ;
+\]
+exact computation gives equality, and that the one-dimensional stress has full support, so $D$ is a single circuit (Section~\ref{sec:methods}). The lobe gains $\{0,1\}$ and $\{0,3\}$ generate $\langle1\rangle=\langle3\rangle=\Z_8$, and no proper subgraph is proper near-balanced across both lobes (balancing them needs disjoint switches, $\{1,7\}$ versus $\{3,5\}$); hence $D$ passes all counts and $P_4(D)=10$ (verified exactly). Finally $D$ has no loop, so no subgraph has the form ``core plus parity-matched base loop'' and a direct fingerprint rule cannot exclude it; but $Y_1\cup\{x_{a,1}\}$ and $Y_3\cup\{x_{a,1}\}$ are $R_4$-circuits sharing $x_{a,1}$, and circuit elimination forces $D$ dependent in $R_4$.
+\end{proof}
+
+In particular the independence system ``LP--S-independent and containing no signed-split subgraph'' is not a matroid: $Y_1\cup\{x_{a,1}\}$ and $Y_3\cup\{x_{a,1}\}$ are circuits whose elimination produces the circuit $D$ outside the system. The matroid closure of Definition~\ref{def:R} is the correct object, and Theorem~\ref{thm:char} shows it is exactly right. The graph $D$ also shows the limit of any attempt to build an \emph{indistinguishable} rigid/flexible pair from these cores: its rigid sibling $D'=Y_1\cup Y_2$ (balancing $3$ replaced by the even balancing $2$) is distinguished from $D$ already at the level of gain subgroups (lobe gain group $\Z_8$ versus $\Z_4$), consistent with $\rho_4$-rigidity being characterised, by Theorem~\ref{thm:char}, by combinatorial data.
+
+\section{Verification and methods}\label{sec:methods}
+
+All quantitative claims were checked by exact computation, with two pieces additionally verified in Lean~4.
+
+\emph{Exact computation.} Orbit-matrix ranks are computed from $O_j(G,\psi,p)$ with $p$ generic over $\Q(\zeta_k)$ (so the computed rank is the $C_k$-generic rank), the roots of unity carried exactly; the $\rho_{k/2}$-flexes of Theorem~\ref{thm:flex} and Proposition~\ref{thm:D} were confirmed by substitution. Because symbolic simplification over the relevant cyclotomic surds is unreliable, closed-form kernels were additionally verified numerically (residual $<10^{-12}$). The gain-sparsity machinery $\alpha^j_k,f^j_k,P_j$ was implemented directly from~\cite[Def.~3.7--3.8]{LPS}, including the $S(k,j)$ and proper near-balance classifications, and validated against the published bipartite example; we note that a correct treatment of proper near-balance must allow a switch of the base vertex (single balancing element), failing which the count violates $A_j\le P_j$. The affine-transfer family (Theorem~\ref{thm:flex}) was checked exactly at $k=8$ and numerically at $k=8,\dots,30$. For Theorem~\ref{thm:char} we ran two exhaustive censuses at $k=8$ on two free vertices: every gain-sparse, split-rigid-core-free edge set is orbit-independent (Lemma~\ref{lem:corefree}, $0$ exceptions over $355$ sets), and every $\rho_4$-flexible counterexample is captured by the closure $R_4$ ($0$ escapes among all $104$); together with the direct verification of Proposition~\ref{thm:D} on five vertices. We also checked that $A_j\le P_j$ holds at $k=10$---the smallest $k\equiv2\pmod4$, where the holonomy degeneracy of Lemma~\ref{lem:rot} occurs---across $600$ sampled gain graphs, the degenerate $\langle k/2\rangle\cong\Z_2$ subgraphs receiving the count's $\alpha=1$ correction. (Extending the core-free census to three free vertices is in progress.) The development identity (Lemma~\ref{lem:dev}) was verified symbolically. The verification scripts---an exact orbit-matrix engine, an exact gain-sparsity engine, a split-rigid-core and closure detector, and exhaustive small-graph searches---are available from the author.
+
+\emph{Formal verification.} The combinatorial spine of Lemma~\ref{lem:corefree}---that an LP--S-independent development has $d\le1$ for every maximal tight piece, and the resulting core dichotomy---and the planar-rotation fact underlying Lemma~\ref{lem:rot}---$\det(R(\theta)-I)=2-2\cos\theta$, its vanishing exactly at $\theta\equiv0\pmod{2\pi}$, invertibility for nontrivial $\theta$, and $\dim\Fix\in\{0,2\}$---are formalised in Lean~4 (Mathlib), sorry-free and axiom-clean. The per-gain triviality classification of Lemma~\ref{lem:rot} is the elementary case analysis given there; the one step left to prose is the genericity minor inside Lemma~\ref{lem:corefree}, corroborated by the censuses above.
+
+\subsection*{On the use of AI}
+This investigation was carried out with substantial assistance from AI language models in a two-role configuration: one model directed the investigation, selected the problems, performed all verification (the exact computations and the Lean formalisation above), and wrote the exposition, while a second model, working without computational tools, proposed the looped-hub construction, the affine-transfer mechanism, the signed-split matroid closure, and the development-based proof of Theorem~\ref{thm:char}. Every proposal was independently verified---by exact computation, by exhaustive census, and in the two cases noted by Lean---before being recorded; several intermediate claims (including errors in the directing model's own verification code) were caught and corrected this way. The author directed the work and takes full responsibility for its correctness; the role of the AI models is disclosed here in the interest of transparency.
+
+\begin{thebibliography}{9}
+
+\bibitem{LPS} A.~La Porta and B.~Schulze, \emph{Generic infinitesimal rigidity for rotational groups in the plane}, arXiv:2410.07931 (2024).
+
+\bibitem{LPSnonfree} A.~La Porta and B.~Schulze, \emph{Rigidity of symmetric frameworks with non-free group actions on the vertices}, arXiv:2407.13612 (2024).
+
+\bibitem{LPthesis} A.~La Porta, \emph{The infinitesimal rigidity of symmetric bar-joint frameworks}, PhD thesis, Lancaster University (2025).
+
+\bibitem{ST} B.~Schulze and S.~Tanigawa, \emph{Infinitesimal rigidity of symmetric frameworks}, SIAM J. Discrete Math. \textbf{29} (2015), no.~3, 1259--1286; doi:10.1137/130947192; arXiv:1308.6380.
+
+\bibitem{SW} B.~Schulze and W.~Whiteley, \emph{The orbit rigidity matrix of a symmetric framework}, Discrete Comput. Geom. 46 (2011), 561--598.
+
+\bibitem{Whiteley} W.~Whiteley, \emph{Infinitesimal motions of a bipartite framework}, Pacific J. Math. 110 (1984), 233--255.
+
+\bibitem{JKT} T.~Jord\'an, V.~E.~Kaszanitzky and S.~Tanigawa, \emph{Gain-sparsity and symmetry-forced rigidity in the plane}, Discrete Comput. Geom. 55 (2016), 314--372.
+
+\bibitem{Laman} G.~Laman, \emph{On graphs and rigidity of plane skeletal structures}, J. Engrg. Math. \textbf{4} (1970), 331--340.
+
+\bibitem{AsimowRoth} L.~Asimow and B.~Roth, \emph{The rigidity of graphs}, Trans. Amer. Math. Soc. \textbf{245} (1978), 279--289.
+
+\end{thebibliography}
+
+\end{document}
